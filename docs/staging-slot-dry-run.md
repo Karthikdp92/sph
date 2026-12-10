@@ -25,21 +25,21 @@ been seen on GitHub, with a link to the run or issue.
 
 | # | Check | Expected | Result |
 |---|---|---|---|
-| 1 | GitHub accepts `concurrency.queue: max` | Workflow files show no "Invalid workflow file" error | |
-| 2 | Scheduler's first run with no booking | It disables itself (`GITHUB_TOKEN` can disable a workflow) | |
-| 3 | Book a valid slot | Labelled `slot: planned`, bot record comment, scheduler enabled (`GITHUB_TOKEN` can enable a workflow) | |
-| 4 | Book an overlapping slot | Labelled `slot: rejected`, comment links the clash, closed | |
-| 5 | Edit the slot before it starts | Record updated; an edit into an overlap is refused and the record is kept | |
-| 6 | Slot start | Labelled `slot: active`, record frozen, a Build & Deploy run starts on the branch (dispatch with `GITHUB_TOKEN` creates a run) | |
-| 7 | Edit after start | Bot replies that the slot can't be changed; record unchanged | |
-| 8 | Manual Build & Deploy of another branch to staging | Fails at "Check the staging booking" with holder, branch, end time, link | |
-| 9 | Holder redeploys their branch | Deploys | |
+| 1 | GitHub accepts `concurrency.queue: max` | Workflow files show no "Invalid workflow file" error | Pass: Release Pipeline run 48559323451 started; no file errors |
+| 2 | Scheduler's first run with no booking | It disables itself (`GITHUB_TOKEN` can disable a workflow) | Pass: run 48559448760 logged "Scheduler disabled." |
+| 3 | Book a valid slot | Labelled `slot: planned`, bot record comment, scheduler enabled (`GITHUB_TOKEN` can enable a workflow) | Pass: #1; scheduler re-enabled by `GITHUB_TOKEN` |
+| 4 | Book an overlapping slot | Labelled `slot: rejected`, comment links the clash, closed | Pass: #3 refused, links #1 |
+| 5 | Edit the slot before it starts | Record updated; an edit into an overlap is refused and the record is kept | Pass: #1 edit applied; #4 edit into overlap refused, record kept |
+| 6 | Slot start | Labelled `slot: active`, record frozen, a Build & Deploy run starts on the branch (dispatch with `GITHUB_TOKEN` creates a run) | Pass via "Run now" (run 48563941551). Scheduled ticks did not fire for 20+ min after re-enable |
+| 7 | Edit after start | Bot replies that the slot can't be changed; record unchanged | Pass: #1 |
+| 8 | Manual Build & Deploy of another branch to staging | Fails at "Check the staging booking" with holder, branch, end time, link | Pass: run 48564473417 |
+| 9 | Holder redeploys their branch | Deploys | Pass: run 48564480609 |
 | 10 | Push to `master` during the slot | Staging deploy steps skipped, job succeeds with a notice, run waits at `pre-production-approval` | |
 | 11 | Branch behind `master` deployed | Fails at `check-up-to-date`; the slot stays active | |
 | 12 | Slot end | Labelled `slot: completed`, closed, `master` deployed to staging, scheduler disables itself | |
 | 13 | Close an active slot early | Completed at once, `master` deployed | |
-| 14 | Pinned "Staging schedule" issue | Created and pinned by `GITHUB_TOKEN`, updated only on changes | |
-| 15 | Two staging deploys started together | The second waits for the first instead of cancelling it | |
+| 14 | Pinned "Staging schedule" issue | Created and pinned by `GITHUB_TOKEN`, updated only on changes | Pass: #2 created and pinned |
+| 15 | Two staging deploys started together | The second waits for the first instead of cancelling it | Pass for 2 runs (48560756329, 48560763926): second started 2 s after the first ended |
 | 16 | Staging environment page after a skipped release deploy | Does GitHub record `master` as deployed to staging even though the steps were skipped? | |
 
 ## Moving it to the real repo
