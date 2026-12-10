@@ -34,13 +34,21 @@ been seen on GitHub, with a link to the run or issue.
 | 7 | Edit after start | Bot replies that the slot can't be changed; record unchanged | Pass: #1 |
 | 8 | Manual Build & Deploy of another branch to staging | Fails at "Check the staging booking" with holder, branch, end time, link | Pass: run 48564473417 |
 | 9 | Holder redeploys their branch | Deploys | Pass: run 48564480609 |
-| 10 | Push to `master` during the slot | Staging deploy steps skipped, job succeeds with a notice, run waits at `pre-production-approval` | |
-| 11 | Branch behind `master` deployed | Fails at `check-up-to-date`; the slot stays active | |
-| 12 | Slot end | Labelled `slot: completed`, closed, `master` deployed to staging, scheduler disables itself | |
-| 13 | Close an active slot early | Completed at once, `master` deployed | |
+| 10 | Push to `master` during the slot | Staging deploy steps skipped, job succeeds with a notice, run waits at `pre-production-approval` | Pass: release run 48564867872, staging steps skipped, notice shown, waiting at approval |
+| 11 | Branch behind `master` deployed | Fails at `check-up-to-date`; the slot stays active | Pass: run 48564902543 failed "1 commit(s) behind master"; #1 stayed active |
+| 12 | Slot end | Labelled `slot: completed`, closed, `master` deployed to staging, scheduler disables itself | Pass via "Run now" (run 48573237425): #1 completed, #4 marked missed, master deployed, scheduler disabled. No scheduled run fired for 65 min |
+| 13 | Close an active slot early | Completed at once, `master` deployed | Pass: #5 closed early, master queued behind the branch deploy |
 | 14 | Pinned "Staging schedule" issue | Created and pinned by `GITHUB_TOKEN`, updated only on changes | Pass: #2 created and pinned |
-| 15 | Two staging deploys started together | The second waits for the first instead of cancelling it | Pass for 2 runs (48560756329, 48560763926): second started 2 s after the first ended |
-| 16 | Staging environment page after a skipped release deploy | Does GitHub record `master` as deployed to staging even though the steps were skipped? | |
+| 15 | Two staging deploys started together | The second waits for the first instead of cancelling it | Pass: 2 runs, then 3 runs (48574875639, 48574883043, 48574891683) ran in turn, none cancelled |
+| 16 | Staging environment page after a skipped release deploy | Does GitHub record `master` as deployed to staging even though the steps were skipped? | **Problem**: a skipped release deploy records `master` as a successful staging deployment, and a refused run records a failed one. The environment page shows the wrong branch as live |
+
+## Open: scheduled runs
+
+The scheduler never ran on its schedule. It was pushed at 21:42 SGT, disabled
+itself at 21:43, was enabled again by a booking at 21:46, and had no `schedule`
+run by 22:51. `cron-probe.yml` has the same cron and is never disabled. If the
+probe fires and the scheduler does not, disabling and enabling is what breaks the
+schedule, and the scheduler has to stay enabled (the proposal's fallback).
 
 ## Moving it to the real repo
 

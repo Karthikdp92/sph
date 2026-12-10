@@ -1,0 +1,15 @@
+name: "Cron probe"
+
+# Control for the scheduler: same cron, never disabled. If this fires and the
+# scheduler does not, disabling and re-enabling is what stops the schedule.
+on:
+  schedule:
+    - cron: "2-59/5 * * * *"
+
+permissions: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "tick"
