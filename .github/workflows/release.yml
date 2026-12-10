@@ -1,0 +1,40 @@
+name: "Release Pipeline"
+
+# Dry-run copy of the real release pipeline's shape:
+#   deploy staging -> pre-production-approval (manual) -> deploy production
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  deploy-staging:
+    permissions:
+      contents: read
+      issues: read
+    uses: ./.github/workflows/build-and-deploy.yml
+    with:
+      deploy_target: staging
+      gh-release: "false"
+
+  pre-production-approval:
+    needs: [deploy-staging]
+    runs-on: ubuntu-latest
+    environment: pre-production-approval
+    steps:
+      - name: Pre Production Approval
+        run: echo "Approval to proceed production deployment"
+
+  deploy-production:
+    needs: [pre-production-approval]
+    permissions:
+      contents: read
+      issues: read
+    uses: ./.github/workflows/build-and-deploy.yml
+    with:
+      deploy_target: production
+      gh-release: auto

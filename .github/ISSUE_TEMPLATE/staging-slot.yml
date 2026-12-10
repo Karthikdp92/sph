@@ -1,0 +1,38 @@
+name: Staging slot
+description: Book the staging environment for one branch.
+title: "Staging slot: "
+labels: ["staging-slot"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        At the start time your branch is deployed to staging. Until the end time nobody else can deploy to staging, and merges to the main branch don't deploy there.
+        Times are Singapore time, written as `YYYY-MM-DD HH:MM`. You can edit the booking until it starts. After that, close it and book a new one.
+  - type: input
+    id: branch
+    attributes:
+      label: Branch
+      placeholder: feat/EMTM-1234-short-name
+    validations:
+      required: true
+  - type: input
+    id: start
+    attributes:
+      label: Start (Singapore time)
+      placeholder: "2026-12-11 14:00"
+    validations:
+      required: true
+  - type: input
+    id: end
+    attributes:
+      label: End (Singapore time)
+      placeholder: "2026-12-11 17:00"
+    validations:
+      required: true
+  - type: input
+    id: purpose
+    attributes:
+      label: Ticket / purpose
+      placeholder: EMTM-1234 VWO test with QA
+    validations:
+      required: true

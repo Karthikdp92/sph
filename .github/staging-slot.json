@@ -1,0 +1,10 @@
+{
+  "utcOffset": "+08:00",
+  "zoneLabel": "SGT",
+  "bookingHours": null,
+  "maxHours": 4,
+  "bookers": ["OWNER", "MEMBER", "COLLABORATOR"],
+  "deployWorkflow": "build-and-deploy.yml",
+  "schedulerWorkflow": "staging-slot-scheduler.yml",
+  "redeployTrunkOnEarlyClose": true
+}
